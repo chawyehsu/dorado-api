@@ -29,11 +29,7 @@ export default async function handleRequest(
 ): Promise<Response> {
   const sp = new URLSearchParams(new URL(request.url).search)
 
-  let arch = sp.get('arch')?.toLowerCase() ?? 'x64'
-  if (arch === '86') arch = 'x86'
-  if (arch === '64') arch = 'x64'
-  if (arch === 'arm') arch = 'arm64'
-
+  const arch = sp.get('arch')?.toLowerCase() ?? 'x64'
   const configKey = ({
     'x86': 'ntDownloadUrl',
     'x64': 'ntDownloadX64Url',
