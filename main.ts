@@ -3,6 +3,7 @@ import handlerAppxqq from './appxqq.ts'
 import handlerEdge from './edge.ts'
 import handleKook from './kook.ts'
 import handlerNeteaseUU from './neteaseuu.ts'
+import handleQQNT from './qqnt.ts'
 import handleTianyiEcloud from './tianyi-ecloud.ts'
 import handleFutunn from './futunn.ts'
 import { jsonResponse, toHexPolyfill } from './utils.ts'
@@ -32,6 +33,11 @@ async function handler(request: Request): Promise<Response> {
     return await handlerNeteaseUU(request)
   }
 
+  // qqnt
+  if (pathname === '/qqnt') {
+    return await handleQQNT(request)
+  }
+
   // tianyi-ecloud
   if (pathname === '/tianyi-ecloud') {
     return await handleTianyiEcloud(request)
@@ -53,6 +59,8 @@ async function handler(request: Request): Promise<Response> {
       '/tianyi-ecloud',
       '/tianyi-ecloud?dl',
       '/neteaseuu?version=',
+      '/qqnt',
+      '/qqnt?arch=&dl',
       '/kook?version=',
       '/futunn',
     ],
