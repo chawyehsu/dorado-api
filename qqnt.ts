@@ -73,12 +73,21 @@ export default async function handleRequest(
     return jsonResponse({ message: "couldn't find download url" }, 500)
   }
 
+  // The upstream may re-release the same version with a different build number
+  // (QQ_9.9.38_261216_x64_01.exe → build 261216), so carry it in the version
+  // (e.g. 9.9.38.261216) to tell them apart
+  const build = downloadUrl.match(/QQ_[\d.]+_(\d+)_/)?.[1]
+  if (!build) {
+    return jsonResponse({ message: "couldn't find build number" }, 500)
+  }
+  const fullVersion = `${version}.${build}`
+
   const versionParam = sp.get('version')
-  if (versionParam && versionParam !== version) {
+  if (versionParam && versionParam !== fullVersion) {
     return jsonResponse(
       {
         message:
-          `requested version ${versionParam}, current available version is ${version}`,
+          `requested version ${versionParam}, current available version is ${fullVersion}`,
       },
       400,
     )
@@ -86,7 +95,7 @@ export default async function handleRequest(
 
   // Version check requests stop here, skip the sign round-trip
   if (!sp.has('dl')) {
-    return jsonResponse({ version })
+    return jsonResponse({ version: fullVersion })
   }
 
   // Unsigned download urls are rejected by qqdl.gtimg.cn (403), exchange the
