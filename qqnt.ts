@@ -19,8 +19,11 @@ interface SignResponse {
   }
 }
 
+// Fetch the config through the im.qq.com proxy with a cache-buster: the
+// cdn-go.cn CDN is known to serve stale configs on some networks and caches
+// for ~11 minutes, the buster makes every call fetch the latest from the origin
 const CONFIG_API =
-  'https://qq-web.cdn-go.cn/im.qq.com_new/latest/rainbow/pcConfig.json'
+  'https://im.qq.com/proxy/domain/cdn-go.cn/qq-web/im.qq.com_new/latest/rainbow/pcConfig.json'
 const SIGN_API =
   'https://im.qq.com/http2rpc/gotrpc/noauth/trpc.qqntv2.urlsign.UrlSign/GetSign'
 
@@ -45,7 +48,9 @@ export default async function handleRequest(
 
   let configResponse: Response
   try {
-    configResponse = await doradoFetch(CONFIG_API, { method: 'GET' })
+    configResponse = await doradoFetch(`${CONFIG_API}?t=${Date.now()}`, {
+      method: 'GET',
+    })
   } catch (error) {
     return jsonResponse(
       {
